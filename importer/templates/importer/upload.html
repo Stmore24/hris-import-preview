@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HRIS Import Preview</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --navy: #172554;
+            --blue: #2563eb;
+            --blue-light: #eff6ff;
+            --blue-border: #bfdbfe;
+
+            --green: #15803d;
+            --green-light: #f0fdf4;
+
+            --amber: #b45309;
+            --amber-light: #fffbeb;
+            --amber-border: #fde68a;
+
+            --red: #b91c1c;
+            --red-light: #fef2f2;
+            --red-border: #fecaca;
+
+            --text: #1f2937;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+            --background: #f6f8fc;
+            --white: #ffffff;
+        }
+
+        body {
+            margin: 0;
+            font-family:
+                Inter,
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                Arial,
+                sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        /* =====================================
+           TOP BAR
+        ===================================== */
+
+        .topbar {
+            background: var(--navy);
+            color: white;
+            padding: 18px 0;
+            box-shadow: 0 2px 8px rgba(23, 37, 84, 0.15);
+        }
+
+        .topbar-inner {
+            max-width: 1150px;
+            margin: auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            font-weight: 700;
+            font-size: 17px;
+        }
+
+        .brand-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .brand-subtitle {
+            color: #c7d2fe;
+            font-size: 12px;
+            font-weight: 400;
+        }
+
+        /* =====================================
+           MAIN
+        ===================================== */
+
+        .container {
+            max-width: 1150px;
+            margin: 35px auto 60px;
+            padding: 0 20px;
+        }
+
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            margin: 0 0 7px;
+            font-size: 30px;
+            color: #111827;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            margin: 0;
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        /* =====================================
+           CARDS
+        ===================================== */
+
+        .card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow:
+                0 2px 5px rgba(15, 23, 42, 0.03),
+                0 8px 20px rgba(15, 23, 42, 0.03);
+        }
+
+        .section-title {
+            margin: 0 0 7px;
+            font-size: 20px;
+            color: #111827;
+        }
+
+        .section-description {
+            margin: 0 0 20px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.55;
+        }
+
+        /* =====================================
+           UPLOAD
+        ===================================== */
+
+        .upload-card {
+            border-top: 3px solid var(--blue);
+        }
+
+        form {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        input[type="file"] {
+            padding: 9px 11px;
+            border: 1px solid #d1d5db;
+            border-radius: 7px;
+            background: #fafafa;
+            color: #374151;
+            font-size: 13px;
+        }
+
+        button {
+            padding: 10px 19px;
+            border: none;
+            border-radius: 7px;
+            background: var(--blue);
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.15s ease, transform 0.1s ease;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        /* =====================================
+           ERROR
+        ===================================== */
+
+        .error {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-top: 18px;
+            padding: 13px 15px;
+            background: var(--red-light);
+            border: 1px solid var(--red-border);
+            border-radius: 8px;
+            color: var(--red);
+            font-size: 14px;
+        }
+
+        /* =====================================
+           SUMMARY
+        ===================================== */
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-top: 20px;
+        }
+
+        .stat {
+            position: relative;
+            padding: 18px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #fafbfc;
+        }
+
+        .stat::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 12px;
+            bottom: 12px;
+            width: 3px;
+            border-radius: 3px;
+            background: var(--blue);
+        }
+
+        .stat:nth-child(2)::before {
+            background: var(--green);
+        }
+
+        .stat:nth-child(3)::before {
+            background: var(--amber);
+        }
+
+        .stat:nth-child(4)::before {
+            background: var(--red);
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-top: 6px;
+            color: #111827;
+        }
+
+        /* =====================================
+           TABLES
+        ===================================== */
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 12px 13px;
+            border-bottom: 1px solid #edf0f2;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 700;
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: #fafcff;
+        }
+
+        /* =====================================
+           BADGES
+        ===================================== */
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .badge-root {
+            background: var(--blue-light);
+            color: #1d4ed8;
+            border: 1px solid var(--blue-border);
+        }
+
+        /* =====================================
+           HIERARCHY
+        ===================================== */
+
+        .hierarchy-root {
+            border: 1px solid var(--blue-border);
+            border-radius: 10px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            background: white;
+        }
+
+        .hierarchy-root > summary {
+            padding: 16px;
+            background: var(--blue-light);
+        }
+
+        .hierarchy-root > summary:hover {
+            background: #e8f1ff;
+        }
+
+        details summary {
+            cursor: pointer;
+            list-style: none;
+        }
+
+        details summary::-webkit-details-marker {
+            display: none;
+        }
+
+        details summary::before {
+            content: "▶";
+            display: inline-block;
+            margin-right: 9px;
+            color: #64748b;
+            font-size: 9px;
+            transition: transform 0.15s ease;
+        }
+
+        details[open] > summary::before {
+            transform: rotate(90deg);
+        }
+
+        .employee-summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .employee-main {
+            min-width: 0;
+        }
+
+        .employee-name {
+            font-weight: 650;
+            color: #111827;
+        }
+
+        .employee-meta {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .report-count {
+            flex-shrink: 0;
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .root-badge {
+            display: inline-block;
+            margin-left: 7px;
+            padding: 3px 7px;
+            border-radius: 5px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            font-size: 10px;
+            font-weight: 700;
+            vertical-align: middle;
+        }
+
+        .hierarchy-children {
+            margin-left: 22px;
+            padding: 8px 14px 14px 17px;
+            border-left: 2px solid #dbeafe;
+        }
+
+        .employee-node {
+            margin-top: 8px;
+        }
+
+        .employee-node > summary {
+            padding: 11px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 7px;
+            background: white;
+        }
+
+        .employee-node > summary:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+
+        .employee-leaf {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 11px 12px;
+            margin-top: 8px;
+            border: 1px solid #edf0f2;
+            border-radius: 7px;
+            background: #fff;
+        }
+
+        .employee-leaf::before {
+            content: "•";
+            color: #94a3b8;
+            font-size: 15px;
+        }
+
+        /* =====================================
+           MANAGERS
+        ===================================== */
+
+        .manager-row {
+            margin-bottom: 9px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            overflow: hidden;
+        }
+
+        .manager-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .manager-row > summary {
+            padding: 14px;
+            background: #fafbfc;
+        }
+
+        .manager-row > summary:hover {
+            background: #f5f8fc;
+        }
+
+        .manager-children {
+            padding: 6px 16px 12px 40px;
+            background: #ffffff;
+        }
+
+        .direct-report {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .direct-report:last-child {
+            border-bottom: none;
+        }
+
+        .direct-report::before {
+            content: "└─";
+            color: #94a3b8;
+            font-family: monospace;
+        }
+
+        /* =====================================
+           REPORTING CYCLES
+        ===================================== */
+
+        .cycle-warning {
+            border: 1px solid var(--red-border);
+            background: var(--red-light);
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 14px;
+        }
+
+        .cycle-warning:last-child {
+            margin-bottom: 0;
+        }
+
+        .cycle-header {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 7px;
+        }
+
+        .warning-icon {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: #fee2e2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--red);
+            font-size: 13px;
+        }
+
+        .cycle-title {
+            font-weight: 700;
+            color: #991b1b;
+            font-size: 14px;
+        }
+
+        .cycle-description {
+            color: #7f1d1d;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        .cycle-chain {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .cycle-person {
+            width: 100%;
+            padding: 11px 14px;
+            background: white;
+            border: 1px solid #fecaca;
+            border-radius: 7px;
+        }
+
+        .cycle-person-name {
+            font-weight: 650;
+            font-size: 14px;
+        }
+
+        .cycle-person-meta {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 3px;
+        }
+
+        .cycle-arrow {
+            padding: 5px 0 5px 20px;
+            color: #dc2626;
+            font-size: 16px;
+        }
+
+        .cycle-return {
+            color: #991b1b;
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        /* =====================================
+           EMPTY STATES
+        ===================================== */
+
+        .empty {
+            color: var(--muted);
+            margin: 10px 0 0;
+            font-size: 14px;
+        }
+
+        /* =====================================
+           FOOTER
+        ===================================== */
+
+        .footer {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 30px;
+        }
+
+        /* =====================================
+           RESPONSIVE
+        ===================================== */
+
+        @media (max-width: 800px) {
+
+            .summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+        }
+
+        @media (max-width: 600px) {
+
+            .container {
+                margin: 25px auto 40px;
+            }
+
+            .card {
+                padding: 17px;
+            }
+
+            .summary {
+                grid-template-columns: 1fr;
+            }
+
+            .employee-summary {
+                align-items: flex-start;
+            }
+
+            .report-count {
+                text-align: right;
+            }
+
+            table {
+                font-size: 13px;
+            }
+
+            th,
+            td {
+                padding: 10px 8px;
+            }
+
+            .hierarchy-children {
+                margin-left: 8px;
+                padding-left: 10px;
+            }
+
+            .topbar-inner {
+                padding: 0 15px;
+            }
+        }
+    </style>
+</head>
+
+
+<body>
+
+
+<!-- =====================================
+     TOP BAR
+===================================== -->
+
+<header class="topbar">
+
+    <div class="topbar-inner">
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                ◎
+            </div>
+
+            <div>
+                HRIS Import Preview
+
+                <div class="brand-subtitle">
+                    Data validation & hierarchy analysis
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</header>
+
+
+<div class="container">
+
+
+    <!-- =====================================
+         PAGE HEADER
+    ===================================== -->
+
+    <div class="page-header">
+
+        <h1>
+            HRIS Import Preview
+        </h1>
+
+        <p class="subtitle">
+            Upload an HRIS CSV to inspect employees, organizational
+            hierarchy, reporting relationships, and data quality.
+        </p>
+
+    </div>
+
+
+    <!-- =====================================
+         UPLOAD
+    ===================================== -->
+
+    <div class="card upload-card">
+
+        <h2 class="section-title">
+            Upload CSV
+        </h2>
+
+        <p class="section-description">
+            Select an HRIS CSV file to analyze employee identities,
+            manager relationships, and organizational structure.
+        </p>
+
+        <form method="post" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            <input
+                type="file"
+                name="csv_file"
+                accept=".csv"
+                required
+            >
+
+            <button type="submit">
+                Analyze CSV
+            </button>
+
+        </form>
+
+
+        {% if error %}
+
+            <div class="error">
+
+                <span>⚠</span>
+
+                <span>
+                    {{ error }}
+                </span>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    {% if result %}
+
+
+        <!-- =====================================
+             SUMMARY
+        ===================================== -->
+
+        <div class="card">
+
+            <h2 class="section-title">
+                Import Summary
+            </h2>
+
+            <div class="summary">
+
+
+                <div class="stat">
+
+                    <div class="stat-label">
+                        Source Rows
+                    </div>
+
+                    <div class="stat-value">
+                        {{ result.total_source_rows }}
+                    </div>
+
+                </div>
+
+
+                <div class="stat">
+
+                    <div class="stat-label">
+                        Accepted Employees
+                    </div>
+
+                    <div class="stat-value">
+                        {{ result.accepted_employees|length }}
+                    </div>
+
+                </div>
+
+
+                <div class="stat">
+
+                    <div class="stat-label">
+                        Validation Errors
+                    </div>
+
+                    <div class="stat-value">
+                        {{ result.total_errors }}
+                    </div>
+
+                </div>
+
+
+                <div class="stat">
+
+                    <div class="stat-label">
+                        Cycle Members
+                    </div>
+
+                    <div class="stat-value">
+                        {{ result.cycle_members|length }}
+                    </div>
+
+                </div>
+
+
+            </div>
+
+        </div>
+
+
+        <!-- =====================================
+             VALIDATION ERRORS
+        ===================================== -->
+
+        {% if result.identity_errors or result.manager_errors %}
+
+            <div class="card">
+
+                <h2 class="section-title">
+                    Validation Errors
+                </h2>
+
+                <p class="section-description">
+                    These records contain identity or manager relationship
+                    problems that could not be resolved.
+                </p>
+
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Source Row</th>
+                            <th>Employee ID</th>
+                            <th>Error</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for error in result.identity_errors %}
+
+                            <tr>
+
+                                <td>
+                                    {{ error.source_row }}
+                                </td>
+
+                                <td>
+                                    {{ error.employee_id }}
+                                </td>
+
+                                <td>
+                                    {{ error.message }}
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+
+                        {% for error in result.manager_errors %}
+
+                            <tr>
+
+                                <td>
+                                    {{ error.source_row }}
+                                </td>
+
+                                <td>
+                                    {{ error.employee_id }}
+                                </td>
+
+                                <td>
+                                    {{ error.message }}
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% endif %}
+
+
+        <!-- =====================================
+             ORGANIZATION HIERARCHY
+        ===================================== -->
+
+        <div class="card">
+
+            <h2 class="section-title">
+                Organization Hierarchy
+            </h2>
+
+            <p class="section-description">
+                A root employee has no manager in the uploaded HRIS data.
+                Expand an employee to progressively explore their
+                reporting structure.
+            </p>
+
+
+            {% if result.hierarchy_tree %}
+
+
+                {% for root in result.hierarchy_tree %}
+
+                    <details class="hierarchy-root">
+
+                        <summary>
+
+                            <div class="employee-summary">
+
+                                <div class="employee-main">
+
+                                    <div class="employee-name">
+
+                                        {{ root.employee.employee_name }}
+
+                                        <span class="root-badge">
+                                            ROOT
+                                        </span>
+
+                                    </div>
+
+
+                                    <div class="employee-meta">
+
+                                        {{ root.employee.employee_id }}
+
+                                        {% if root.employee.department %}
+                                            · {{ root.employee.department }}
+                                        {% endif %}
+
+                                    </div>
+
+                                </div>
+
+
+                                <div class="report-count">
+
+                                    {{ root.direct_report_count }}
+
+                                    {% if root.direct_report_count == 1 %}
+                                        direct report
+                                    {% else %}
+                                        direct reports
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+                        </summary>
+
+
+                        {% if root.direct_reports %}
+
+                            <div class="hierarchy-children">
+
+                                {% for child in root.direct_reports %}
+
+                                    {% include "importer/employee_node.html" with node=child %}
+
+                                {% endfor %}
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="hierarchy-children">
+
+                                <p class="empty">
+                                    No direct reports.
+                                </p>
+
+                            </div>
+
+                        {% endif %}
+
+                    </details>
+
+                {% endfor %}
+
+
+            {% else %}
+
+                <p class="empty">
+                    No valid organizational hierarchy could be constructed.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- =====================================
+             MANAGERS
+        ===================================== -->
+
+        <div class="card">
+
+            <h2 class="section-title">
+                Managers & Direct Reports
+            </h2>
+
+            <p class="section-description">
+                Expand a manager to see the employees who directly report
+                to them.
+            </p>
+
+
+            {% if result.managers %}
+
+
+                {% for manager in result.managers %}
+
+                    <details class="manager-row">
+
+                        <summary>
+
+                            <div class="employee-summary">
+
+                                <div class="employee-main">
+
+                                    <div class="employee-name">
+                                        {{ manager.employee.employee_name }}
+                                    </div>
+
+
+                                    <div class="employee-meta">
+
+                                        {{ manager.employee.employee_id }}
+
+                                        {% if manager.employee.department %}
+                                            · {{ manager.employee.department }}
+                                        {% endif %}
+
+                                    </div>
+
+                                </div>
+
+
+                                <div class="report-count">
+
+                                    {{ manager.direct_report_count }}
+
+                                    {% if manager.direct_report_count == 1 %}
+                                        direct report
+                                    {% else %}
+                                        direct reports
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+                        </summary>
+
+
+                        <div class="manager-children">
+
+                            {% for employee in manager.direct_reports %}
+
+                                <div class="direct-report">
+
+                                    <div>
+
+                                        <strong>
+                                            {{ employee.employee_name }}
+                                        </strong>
+
+                                        <div class="employee-meta">
+
+                                            {{ employee.employee_id }}
+
+                                            {% if employee.department %}
+                                                · {{ employee.department }}
+                                            {% endif %}
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </details>
+
+                {% endfor %}
+
+
+            {% else %}
+
+                <p class="empty">
+                    No manager relationships found.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- =====================================
+             REPORTING CYCLES
+        ===================================== -->
+
+        <div class="card">
+
+            <h2 class="section-title">
+                Reporting Cycles
+            </h2>
+
+            <p class="section-description">
+                A reporting cycle occurs when following manager
+                relationships eventually brings you back to an employee
+                you have already visited. These relationships cannot form
+                a valid organizational hierarchy.
+            </p>
+
+
+            {% if result.cycles %}
+
+
+                {% for cycle in result.cycles %}
+
+                    <div class="cycle-warning">
+
+                        <div class="cycle-header">
+
+                            <div class="warning-icon">
+                                ⚠
+                            </div>
+
+                            <div class="cycle-title">
+
+                                Reporting Cycle —
+                                {{ cycle.employees|length }}
+                                employees
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="cycle-description">
+
+                            These employees form a circular reporting
+                            relationship and should be reviewed before
+                            importing the hierarchy.
+
+                        </div>
+
+
+                        <div class="cycle-chain">
+
+
+                            {% for employee in cycle.employees %}
+
+                                <div class="cycle-person">
+
+                                    <div class="cycle-person-name">
+
+                                        {{ employee.employee_name }}
+
+                                    </div>
+
+
+                                    <div class="cycle-person-meta">
+
+                                        {{ employee.employee_id }}
+
+                                        {% if employee.department %}
+                                            · {{ employee.department }}
+                                        {% endif %}
+
+                                    </div>
+
+                                </div>
+
+
+                                {% if not forloop.last %}
+
+                                    <div class="cycle-arrow">
+                                        ↓
+                                    </div>
+
+                                {% endif %}
+
+                            {% endfor %}
+
+
+                            <div class="cycle-arrow">
+                                ↓
+                            </div>
+
+
+                            <div class="cycle-return">
+
+                                ↩ The relationship returns to
+                                {{ cycle.employees.0.employee_name }}
+
+                            </div>
+
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+
+            {% else %}
+
+                <p class="empty">
+                    No reporting cycles detected.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+
+    {% endif %}
+
+
+    <div class="footer">
+        HRIS Import Preview · No employee data is written to a database
+    </div>
+
+
+</div>
+
+</body>
+</html>

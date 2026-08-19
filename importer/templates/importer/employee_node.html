@@ -1,0 +1,80 @@
+{% if node.direct_reports %}
+
+    <details class="employee-node">
+
+        <summary>
+
+            <div class="employee-summary">
+
+                <div class="employee-main">
+
+                    <div class="employee-name">
+                        {{ node.employee.employee_name }}
+                    </div>
+
+                    <div class="employee-meta">
+
+                        {{ node.employee.employee_id }}
+
+                        {% if node.employee.department %}
+                            · {{ node.employee.department }}
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                <div class="report-count">
+
+                    {{ node.direct_report_count }}
+
+                    {% if node.direct_report_count == 1 %}
+                        direct report
+                    {% else %}
+                        direct reports
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </summary>
+
+
+        <div class="hierarchy-children">
+
+            {% for child in node.direct_reports %}
+
+                {% include "importer/employee_node.html" with node=child %}
+
+            {% endfor %}
+
+        </div>
+
+    </details>
+
+{% else %}
+
+    <div class="employee-leaf">
+
+        <div>
+
+            <strong>
+                {{ node.employee.employee_name }}
+            </strong>
+
+            <div class="employee-meta">
+
+                {{ node.employee.employee_id }}
+
+                {% if node.employee.department %}
+                    · {{ node.employee.department }}
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+{% endif %}
